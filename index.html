@@ -135,6 +135,91 @@
   .searchbar{position:sticky;top:0;z-index:6;background:var(--bg)}
   .brand{cursor:pointer}
   .row .chev{flex:0 0 12px;text-align:center;color:var(--muted);font-size:20px;line-height:1;opacity:.55}
+  /* V3 — progression par période */
+  .range button{line-height:1.25;padding:6px 0}
+  .range button b{display:block;font-size:12px;font-weight:700}
+  .range button i{display:block;font-style:normal;font-size:9.5px;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .perf{padding:12px 20px 2px;min-height:46px;font-size:12px;color:var(--muted)}
+  .perf b{font-size:20px;margin-right:6px;font-variant-numeric:tabular-nums}
+  .chartwrap{height:250px}
+  .gaugelabel{background:none!important}
+  /* Éléments réservés au grand écran */
+  .dc,.thead,.movers,.sess,.pbar{display:none}
+  /* V3 — grand écran : tableau de marché + page valeur en deux colonnes */
+  @media (min-width:960px){
+    .app{max-width:1320px;padding:0 28px 48px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:36px;align-content:start}
+    .app>*{grid-column:1/-1;min-width:0}
+    .top{grid-column:1;grid-row:1;padding:18px 0}
+    .searchbar{grid-column:2;grid-row:1;align-self:center;position:static}
+    .search{margin:0;max-width:600px}
+    .sess{display:block;grid-column:3;grid-row:1;align-self:center;text-align:right;font-size:12px;color:var(--muted)}
+    .sess b{display:block;color:var(--txt);font-size:14px}
+    .idxrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:4px 0 14px;min-height:112px}
+    .idxpill,.skpill{min-height:94px;min-width:0}
+    .idxpill{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px}
+    .idxpill .v{font-size:22px}
+    .idxpill .dc{display:block;flex:0 1 110px}
+    .idxpill.breadth.dc{display:block}
+    .bbar{display:flex;gap:2px;height:6px;border-radius:4px;overflow:hidden;margin:9px 0 8px}
+    .bbar i{display:block}
+    .bl{display:flex;justify-content:space-between;font-size:12px}
+    .movers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-height:200px;margin-bottom:18px}
+    .mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 6px 6px}
+    .mcard h3{font-size:13px;padding:0 10px 6px}
+    .mrow{display:grid;grid-template-columns:62px minmax(0,1fr) auto 78px;gap:8px;align-items:center;width:100%;padding:6px 10px;border:0;border-radius:7px;background:none;color:var(--txt);font:13px var(--font);text-align:left;cursor:pointer}
+    .mrow:hover{background:var(--card2)}
+    .mrow b{color:var(--accent)}
+    .mrow .n{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mrow .x{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+    .chips{padding:0 0 14px;flex-wrap:wrap;overflow:visible}
+    .chip:hover{color:var(--txt)}
+    .sec{padding:0 0 10px;align-items:center}
+    .sec h2{font-size:16px;text-transform:none;letter-spacing:0;color:var(--txt)}
+    .sec .n{font-size:12.5px;margin-left:12px;margin-right:auto}
+    .pbar{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+    .pbar button{background:none;border:1px solid transparent;border-radius:7px;color:var(--muted);font:600 12px var(--font);padding:5px 10px;cursor:pointer}
+    .pbar button:hover{color:var(--txt)}
+    .pbar button.on{background:rgba(242,129,29,.16);color:var(--accent);border-color:var(--accent)}
+    .thead,.row{display:grid;grid-template-columns:34px minmax(150px,1fr) 80px 78px 84px 84px 78px 96px 58px 66px 72px 32px;gap:12px;align-items:center}
+    .thead{position:sticky;top:0;z-index:5;background:var(--card2);border:1px solid var(--line);border-radius:12px 12px 0 0;padding:0 14px}
+    .thead button{background:none;border:0;color:var(--muted);font:600 11.5px var(--font);padding:10px 0;text-align:right;cursor:pointer;white-space:nowrap}
+    .thead button:hover,.thead button.on{color:var(--accent)}
+    .thead span{color:var(--muted);font-size:11.5px;font-weight:600;text-align:center}
+    .thead button.l{text-align:left;grid-column:1/3}
+    .list{padding:0;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+    .row{min-height:54px;margin:0;padding:7px 14px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}
+    .row:last-child{border-bottom:0}
+    .row:hover{background:var(--card2)}
+    .row:active{transform:none}
+    .row .ico{width:34px;height:34px;flex-basis:34px;border-radius:8px}
+    .row .rt{display:contents}
+    .row .rt>*,.row>.dc{display:block;text-align:right;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .row .ico{order:1}.row .mid{order:2}.row .px{order:3}.row .chg{order:4}.row .c-perf{order:5}.row .c-spark{order:6;line-height:0}
+    .row .c-vol{order:7}.row .c-val{order:8}.row .c-per{order:9}.row .c-rdt{order:10}
+    .row .rt>.badge{order:11;justify-self:center;font-size:10.5px;margin:0}
+    .row .favbtn{order:12}.row .chev{display:none}
+    .skrow{height:54px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+    .detail{max-width:none;padding-bottom:48px}
+    .dwrap{max-width:1320px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:24px;align-items:start}
+    .dhead{grid-column:1/-1;padding:16px 0}
+    .dhead .t .sym{font-size:21px}.dhead .t .nm{font-size:13px}
+    .dpx{padding:20px 0 6px;display:flex;align-items:baseline;gap:18px}
+    .dpx .big{font-size:42px}.dpx .sub{font-size:15px}
+    .range{padding:12px 0 4px;gap:8px}
+    .range button{padding:9px 0}.range button:hover{border-color:var(--accent)}
+    .range button b{font-size:13px}.range button i{font-size:12px}
+    .perf{padding:14px 0 2px;font-size:13px}.perf b{font-size:24px}
+    .chartwrap{height:460px;padding:8px 0 4px}
+    .note{padding:0;font-size:12px}
+    .dside{padding-top:20px}
+    .dside .block{margin:0 0 14px}
+    .dwrap>.disc{grid-column:1/-1}
+  }
+  @media (min-width:960px) and (max-width:1199px){
+    .thead,.row{grid-template-columns:34px minmax(130px,1fr) 76px 76px 80px 92px 54px 62px 70px 30px;gap:10px}
+    .c-spark,.c-vol,.row>.c-spark,.row>.c-vol,.thead .c-spark,.thead .c-vol{display:none}
+    .dwrap{grid-template-columns:minmax(0,1fr) 310px}
+  }
 </style>
 </head>
 <body>
@@ -148,6 +233,7 @@
       </div>
     </div>
   </div>
+  <div class="sess" id="sess"></div>
 
   <div class="idxrow" id="idxrow"><div class="skpill sk"></div><div class="skpill sk"></div><div class="skpill sk"></div></div>
 
@@ -157,9 +243,11 @@
       <input id="search" placeholder="Rechercher une action…">
     </div>
   </div>
+  <div class="movers" id="movers"></div>
   <div class="chips" id="chips"></div>
 
-  <div class="sec"><h2>Marché</h2><span class="n" id="marketMeta"></span></div>
+  <div class="sec"><h2>Marché</h2><span class="n" id="marketMeta"></span><div class="pbar" id="pbar"></div></div>
+  <div class="thead" id="thead"></div>
   <div class="list" id="list"><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div></div>
 
   <div class="disc">
@@ -173,7 +261,12 @@
 
 <script>
 let DATA = {};
-function init(){renderIdx();renderChips();renderList();if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){const _s=document.getElementById('search');if(_s)_s.focus();}}
+function init(){renderAll();if(isDesk()){const _s=document.getElementById('search');if(_s)_s.focus({preventScroll:true});ensureHistory().then(renderList);}}
+function renderAll(){renderIdx();renderMovers();renderChips();renderList();}
+// Grand écran : même seuil que la feuille de style
+const DESK=window.matchMedia?matchMedia('(min-width:960px)'):null;
+const isDesk=()=>!!(DESK&&DESK.matches);
+if(DESK&&DESK.addEventListener)DESK.addEventListener('change',()=>{if(dates().length){renderAll();if(isDesk())ensureHistory().then(renderList);}});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>n==null?"—":Math.round(n).toLocaleString('fr-FR');
 const f2=n=>n==null?"—":n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -186,13 +279,19 @@ const fdateShort=s=>{const p=String(s).split('-');return p.length===3?p[2]+'/'+p
 const fdiv=n=>n==null?'—':n.toLocaleString('fr-FR',{maximumFractionDigits:4});
 // Dividendes (source MADIS 2026) — fichier séparé, chargé une fois, non bloquant
 let DIV={};
-fetch('dividends.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{DIV=d;}).catch(()=>{});
-// Mention quand le dernier détachement date de plus de 18 mois (pas de dividende récent)
-function divStale(dd){if(!dd)return"";const a=new Date(dd),b=new Date(latest());if(isNaN(a)||isNaN(b))return"";const months=(b-a)/2629800000;return months>18?`<div class="divnote">Aucun dividende détaché depuis ${a.getFullYear()}.</div>`:"";}
+const pDiv=fetch('dividends.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{DIV=d||{};}).catch(()=>{});
+// Opérations sur titres (splits) — rétro-ajustement des cours et dividendes d'avant la date
+let SPLITS={};
+const pSplits=fetch('splits.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{SPLITS=d||{};}).catch(()=>{});
+// Mention quand le dernier paiement date de plus de 18 mois (pas de dividende récent)
+function divStale(dd){if(!dd)return"";const a=new Date(dd),b=new Date(latest());if(isNaN(a)||isNaN(b))return"";const months=(b-a)/2629800000;return months>18?`<div class="divnote">Aucun dividende versé depuis ${a.getFullYear()}.</div>`:"";}
 const dates=()=>Object.keys(DATA).sort();
 const latest=()=>{const d=dates();return d[d.length-1];};
 const quotes=()=>DATA[latest()].quotes;
 function history(sym){return dates().map(d=>{const q=DATA[d].quotes.find(x=>x.symbol===sym);return q?{date:d,...q}:null;}).filter(Boolean);}
+
+// Cours affiché : clôture, ou cours de référence du bulletin si la valeur n'a pas coté
+const price=q=>q.close!=null?q.close:(q.ref_price!=null?q.ref_price:null);
 
 function sectorMedianPER(q0){
   const p=quotes().filter(q=>q.sector_code===q0.sector_code&&q.per>0&&q.per<100).map(q=>q.per).sort((a,b)=>a-b);
@@ -216,12 +315,11 @@ function gaugeSVG(t){
   const needle=`<line x1="${cx}" y1="${cy}" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="#cdd6df" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="#0b0f14" stroke="#cdd6df" stroke-width="3"/>`;
   return `<svg viewBox="0 0 240 138" width="100%" style="max-width:260px;display:block;margin:0 auto" role="img" aria-label="Jauge du score Ziéclair">${arcs}${needle}</svg>`;
 }
-function sparkline(h){
-  if(h.length<2)return '';
-  const cs=h.map(x=>x.close),mn=Math.min(...cs),mx=Math.max(...cs),w=48,hh=16;
-  const pts=cs.map((v,i)=>`${(i/(cs.length-1)*w).toFixed(1)},${(hh-(mx===mn?hh/2:(v-mn)/(mx-mn)*hh)).toFixed(1)}`).join(' ');
-  const c=cs[cs.length-1]>=cs[0]?'var(--up)':'var(--down)';
-  return `<svg width="${w}" height="${hh}" style="margin-right:8px;vertical-align:middle"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`;
+function sparkline(v,w,hh){
+  v=v.filter(x=>x!=null);if(v.length<2)return '';
+  const mn=Math.min(...v),mx=Math.max(...v);
+  const pts=v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(1.5+(mx===mn?hh/2:(1-(y-mn)/(mx-mn))*(hh-3))).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${hh}" width="100%" height="${hh}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${v[v.length-1]>=v[0]?'var(--up)':'var(--down)'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
 // Indices
@@ -235,25 +333,54 @@ function renderIdx(){
     const chg=(v!=null&&pv!=null&&pv)?((v-pv)/pv*100):null;
     const line=chg==null?`<span class="flat">au ${dd}</span>`
       :`<span class="${cls(chg)}">${sgn(chg)}</span> <span class="flat" style="opacity:.75">au ${dd}</span>`;
-    return `<div class="idxpill"><div class="k">${l}</div><div class="v">${v==null?'—':f2(v)}</div><div class="c">${line}</div></div>`;
-  }).join('');
+    const sp=isDesk()?sparkline(ds.slice(-60).map(d=>(DATA[d].summary.indices||{})[k]),110,44):'';
+    return `<div class="idxpill"><div><div class="k">${l}</div><div class="v">${v==null?'—':f2(v)}</div><div class="c">${line}</div></div><div class="dc" title="60 dernières séances">${sp}</div></div>`;
+  }).join('')+breadth();
+  document.getElementById('sess').innerHTML=`<b>Séance du ${fdate(last)}</b>Bulletin Officiel de la Cote`;
+}
+// Tendance de la séance (grand écran)
+function breadth(){
+  const Q=quotes(),u=Q.filter(q=>q.var_day_pct>0).length,d=Q.filter(q=>q.var_day_pct<0).length,z=Q.length-u-d,val=Q.reduce((a,q)=>a+(q.value_fcfa||0),0);
+  return `<div class="idxpill breadth dc"><div class="k">Tendance de la séance</div><div class="bbar"><i style="flex:${u};background:var(--up)"></i><i style="flex:${z};background:var(--flat)"></i><i style="flex:${d};background:var(--down)"></i></div><div class="bl"><span class="up">${u} hausses</span><span class="flat">${z} stables</span><span class="down">${d} baisses</span></div><div class="bl flat" style="margin-top:3px"><span>Valeur échangée</span><span>${big(val)}</span></div></div>`;
+}
+const big=n=>n==null?'—':n>=1e9?f2(n/1e9)+' Md F':n>=1e6?(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M F':fmt(n)+' F';
+function renderMovers(){
+  const el=document.getElementById('movers');if(!isDesk()){el.innerHTML='';return;}
+  const Q=quotes().filter(q=>q.close!=null),by=f=>[...Q].sort(f).slice(0,5);
+  const up=by((a,b)=>(b.var_day_pct||0)-(a.var_day_pct||0)).filter(q=>q.var_day_pct>0),dn=by((a,b)=>(a.var_day_pct||0)-(b.var_day_pct||0)).filter(q=>q.var_day_pct<0),ac=by((a,b)=>(b.value_fcfa||0)-(a.value_fcfa||0));
+  const card=(t,rows,last)=>`<div class="mcard"><h3>${t}</h3>${rows.map(q=>`<button class="mrow" data-sym="${q.symbol}"><b>${q.symbol}</b><span class="n">${q.name||''}</span><span class="x">${fmt(q.close)}</span>${last(q)}</button>`).join('')||'<div class="disc">Aucune valeur.</div>'}</div>`;
+  const v=q=>`<span class="x ${cls(q.var_day_pct)}">${sgn(q.var_day_pct)}</span>`;
+  el.innerHTML=card('Plus fortes hausses',up,v)+card('Plus fortes baisses',dn,v)+card('Plus échangées',ac,q=>`<span class="x flat">${big(q.value_fcfa)}</span>`);
+  el.querySelectorAll('.mrow').forEach(b=>b.onclick=()=>openDetail(b.dataset.sym));
 }
 // Favoris (mémorisés dans le navigateur)
 let FAV=new Set((()=>{try{return JSON.parse(localStorage.getItem('zieclair_fav')||'[]')}catch(e){return[]}})());
 function toggleFav(sym){FAV.has(sym)?FAV.delete(sym):FAV.add(sym);localStorage.setItem('zieclair_fav',JSON.stringify([...FAV]));renderChips();renderList();}
 // Retour accueil (clic sur le logo) — supprime les clics morts repérés par Clarity
-function goHome(){const d=document.getElementById('detail');if(d)d.classList.remove('open');const s=document.getElementById('search');if(s)s.value='';fsec='';renderChips();renderList();window.scrollTo({top:0,behavior:'smooth'});}
+function goHome(){const d=document.getElementById('detail');if(d)d.classList.remove('open');const s=document.getElementById('search');if(s)s.value='';fsec='';sortKey=null;renderChips();renderList();window.scrollTo({top:0,behavior:'smooth'});}
 // Chips
 let fsec="";
 function renderChips(){
   const secs=[...new Set(quotes().map(q=>q.sector).filter(Boolean))].sort();
   const favLabel="★ Favoris"+(FAV.size?' ('+FAV.size+')':'');
-  const chips=[["__fav__",favLabel],["","Tous"],["__down__","Baisses"],["__up__","Hausses"],...secs.map(s=>[s,s])];
+  const chips=[["__fav__",favLabel],["","Tous"],["__up__","Hausses"],["__down__","Baisses"],...secs.map(s=>[s,s])];
   document.getElementById('chips').innerHTML=chips.map(([v,l])=>`<div class="chip ${v===fsec?'on':''}" data-s="${v}">${l}</div>`).join('');
   document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>{fsec=c.dataset.s;renderChips();renderList();});
 }
+// Tableau (grand écran) : période de la colonne Progression et tri
+let tabRange='YTD',sortKey=null,sortDir=-1;
+const PLAB={'1S':'1 semaine','1M':'1 mois','3M':'3 mois','6M':'6 mois','YTD':"l'année en cours",'1A':'1 an','Max':"tout l'historique"};
+const COLS=[['symbol','Valeur','l'],['price','Cours',''],['var_day_pct','Séance',''],['perf','',''],['','Tendance 3M','c-spark'],['volume','Volume','c-vol'],['value_fcfa','Échangé',''],['per','PER',''],['yield_net_pct','Rdt net',''],['score','Score','']];
+function renderHead(){
+  document.getElementById('pbar').innerHTML='Progression sur&nbsp;'+['1S','1M','3M','6M','YTD','1A'].map(r=>`<button data-r="${r}" class="${r===tabRange?'on':''}">${r}</button>`).join('');
+  document.querySelectorAll('#pbar button').forEach(b=>b.onclick=()=>{tabRange=b.dataset.r;renderList();});
+  document.getElementById('thead').innerHTML=COLS.map(([k,l,c])=>k?`<button class="${c} ${k===sortKey?'on':''}" data-k="${k}">${k==='perf'?'Prog. '+tabRange:l}${k===sortKey?(sortDir<0?' ↓':' ↑'):''}</button>`:`<span class="${c}">${l}</span>`).join('')+'<span>★</span>';
+  document.querySelectorAll('#thead button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==='symbol'?1:-1;}renderList();});
+}
+const sortVal=(r,k)=>k==='price'?price(r):k==='perf'?r._perf:k==='score'?score(r).t:r[k];
 // List
 function renderList(){
+  const desk=isDesk();if(desk)renderHead();
   const q=document.getElementById('search').value.toLowerCase();
   let rows=quotes().filter(r=>{
     if(!(r.symbol.toLowerCase().includes(q)||(r.name||'').toLowerCase().includes(q)))return false;
@@ -266,6 +393,10 @@ function renderList(){
   if(fsec==="__up__")rows.sort((a,b)=>(b.var_day_pct||0)-(a.var_day_pct||0));
   else if(fsec==="__down__")rows.sort((a,b)=>(a.var_day_pct||0)-(b.var_day_pct||0));
   else rows.sort((a,b)=>(b.value_fcfa||0)-(a.value_fcfa||0));
+  if(desk){
+    rows.forEach(r=>{r._ser=chartSeries(r.symbol);r._perf=perfOf(r._ser,tabRange).pct;});
+    if(sortKey)rows.sort((a,b)=>{const x=sortVal(a,sortKey),y=sortVal(b,sortKey);if(x==null||y==null)return (x==null)-(y==null);return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir;});
+  }
   document.getElementById('marketMeta').textContent=rows.length+' valeurs';
   if(!rows.length){const msg=fsec==="__fav__"?'Aucun favori pour l\'instant.<br>Appuie sur ☆ sur une valeur pour l\'ajouter.':fsec==="__up__"?'Aucune valeur en hausse aujourd\'hui.':fsec==="__down__"?'Aucune valeur en baisse aujourd\'hui.':'Aucune valeur.';document.getElementById('list').innerHTML='<div class="disc" style="padding:34px 20px">'+msg+'</div>';return;}
   document.getElementById('list').innerHTML=rows.map(r=>{
@@ -274,12 +405,14 @@ function renderList(){
       <div class="ico"><img src="logos/${r.symbol}.svg" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logos/'+'${r.symbol}'+'.png'}else{this.remove()}"><span>${r.symbol.slice(0,3)}</span></div>
       <div class="mid"><div class="sym">${r.symbol}</div><div class="nm">${r.name||''}</div></div>
       <div class="rt">
-        <div class="px">${fmt(r.close)}</div>
+        <div class="px"${r.close==null?' title="Non coté à cette séance : cours de référence"':''}>${fmt(price(r))}</div>
         <div class="chg ${cls(r.var_day_pct)}">${sgn(r.var_day_pct)}</div>
         <span class="badge ${sc.cls}">${sc.label}</span>
       </div>
       <div class="favbtn ${FAV.has(r.symbol)?'on':''}" data-fav="${r.symbol}">${FAV.has(r.symbol)?'★':'☆'}</div>
-      <div class="chev">›</div>
+      <div class="chev">›</div>${desk?`
+      <div class="dc c-perf ${cls(r._perf)}">${r._perf==null&&!HIST?'…':sgn(r._perf)}</div><div class="dc c-spark">${sparkline(perfOf(r._ser,'3M').ser.map(x=>x.close),84,28)}</div>
+      <div class="dc c-vol">${fmt(r.volume)}</div><div class="dc c-val">${big(r.value_fcfa)}</div><div class="dc c-per">${r.per==null?'—':f2(r.per)}</div><div class="dc c-rdt">${r.yield_net_pct==null?'—':f2(r.yield_net_pct)+' %'}</div>`:''}
       </div>`;}).join('');
   document.querySelectorAll('#list .row').forEach(el=>el.onclick=()=>openDetail(el.dataset.sym));
   document.querySelectorAll('#list .favbtn').forEach(el=>el.onclick=(e)=>{e.stopPropagation();toggleFav(el.dataset.fav);});
@@ -290,43 +423,67 @@ let chart=null,curRange='Max',curSym=null,HIST=null,histPromise=null;
 // Historique profond chargé à la demande (fichier séparé, mis en cache) — n'alourdit pas l'accueil
 function ensureHistory(){if(HIST)return Promise.resolve(HIST);if(histPromise)return histPromise;histPromise=fetch('history.json',{cache:'force-cache'}).then(r=>r.json()).then(h=>{HIST=h;return h;}).catch(()=>{HIST={};return HIST;});return histPromise;}
 // Série du graphe : historique profond (cours) + séances récentes de DATA (champs complets), dédupliquées
-function chartSeries(sym){const rec=history(sym);const seen=new Set(rec.map(x=>x.date));let old=[];if(HIST&&HIST[sym])old=HIST[sym].filter(p=>!seen.has(p[0])).map(p=>({date:p[0],close:p[1]}));return old.concat(rec).sort((a,b)=>a.date<b.date?-1:1);}
-// Bloc Dividende : données MADIS 2026 (brut) si dispo, sinon repli sur le BOC
+function chartSeries(sym){
+  const rec=history(sym).map(x=>({date:x.date,close:price(x)}));const seen=new Set(rec.map(x=>x.date));
+  const old=HIST&&HIST[sym]?HIST[sym].filter(p=>!seen.has(p[0])).map(p=>({date:p[0],close:p[1]})):[];
+  const ser=old.concat(rec).filter(x=>x.close!=null).sort((a,b)=>a.date<b.date?-1:1);
+  const sp=SPLITS[sym];return sp&&sp.factor?ser.map(x=>x.date<sp.date?{date:x.date,close:x.close/sp.factor}:x):ser;
+}
+// Début de période : 1S = 7 jours, mois et année calendaires, YTD = 31/12 précédent
+function periodStart(last,r){
+  const [y,m,d]=last.split('-').map(Number),iso=t=>new Date(t).toISOString().slice(0,10);
+  if(r==='YTD')return (y-1)+'-12-31';
+  if(r==='1S')return iso(Date.UTC(y,m-1,d-7));
+  const n={'1M':1,'3M':3,'6M':6,'1A':12}[r],end=new Date(Date.UTC(y,m-n,0)).getUTCDate();
+  return iso(Date.UTC(y,m-1-n,Math.min(d,end)));
+}
+// Progression = dernier cours / dernière clôture connue au début de la période (ajusté des splits, hors dividendes)
+function perfOf(ser,r){
+  if(!ser.length)return {pct:null,ref:null,ser};
+  let k=0;
+  if(r!=='Max'){const st=periodStart(ser[ser.length-1].date,r);k=-1;for(let i=0;i<ser.length&&ser[i].date<=st;i++)k=i;}
+  if(k<0||ser.length<2)return {pct:null,ref:null,ser};
+  return {pct:(ser[ser.length-1].close/ser[k].close-1)*100,ref:ser[k],ser:ser.slice(k)};
+}
+// Bloc Dividende : le Bulletin Officiel prime (montant net, paiement, rendement, déjà ajustés des splits).
+// MADIS ne sert qu'à compléter : détachement, et brut publié s'il concorde avec le bulletin.
 function divBlock(q){
-  const d=DIV[q.symbol];
-  if(d){
-    const est=d.est?' <span class="estflag">(brut estimé)</span>':'';
-    const yld=(d.brut&&q.close)?f2(d.brut/q.close*100)+' %':'—';
-    return `<h3>Dividende <span class="pill">2026</span></h3>`
-      +`<div class="dline"><span>Dividende brut / action</span><b>${fdiv(d.brut)} F${est}</b></div>`
-      +`<div class="dline"><span>Date de détachement</span><b>${fdate(d.ex)}</b></div>`
-      +`<div class="dline"><span>Date de paiement</span><b>${fdate(d.pay)}</b></div>`
-      +`<div class="dline"><span>Rendement brut</span><b>${yld}</b></div>`
-      +`<div class="divsrc">Source : MADIS Invest — Récap dividendes 2026.</div>`;
-  }
-  return `<h3>Dividende</h3>`
-    +`<div class="dline"><span>Dernier dividende net</span><b>${q.div_amount_net==null?'—':fmt(q.div_amount_net)+' F'}</b></div>`
-    +`<div class="dline"><span>Date de détachement</span><b>${fdate(q.div_date)}</b></div>`
-    +`<div class="dline"><span>Rendement net</span><b>${q.yield_net_pct==null?'—':f2(q.yield_net_pct)+' %'}</b></div>`
-    +divStale(q.div_date);
+  const net=q.div_amount_net,m=DIV[q.symbol],d=m&&m.pay===q.div_date?m:null,sp=SPLITS[q.symbol];
+  const k=d&&sp&&sp.factor&&d.ex<sp.date?sp.factor:1;
+  const exact=d&&!d.est&&net&&Math.abs(d.brut/k*.88/net-1)<.0005;
+  const brut=net==null?null:exact?d.brut/k:Math.round(net/.88*100)/100;
+  const L=(a,b)=>`<div class="dline"><span>${a}</span><b>${b}</b></div>`;
+  return `<h3>Dividende${q.div_date?` <span class="pill">${q.div_date.slice(0,4)}</span>`:''}</h3>`
+    +L('Dividende net / action',net==null?'—':fdiv(net)+' F')
+    +L('Dividende brut / action',brut==null?'—':fdiv(brut)+' F'+(exact?'':' <span class="estflag">(estimé)</span>'))
+    +(d?L('Date de détachement',fdate(d.ex)):'')
+    +L('Date de paiement',fdate(q.div_date))
+    +L('Rendement net',q.yield_net_pct==null?'—':f2(q.yield_net_pct)+' %')
+    +divStale(q.div_date)
+    +(net==null?'':`<div class="divsrc">Source : Bulletin Officiel de la Cote.${d?` Détachement${exact?' et brut':''} : MADIS Invest.`:''}${exact?'':' Brut estimé avec un IRVM de 12 %.'}</div>`);
 }
 function openDetail(sym){
   curSym=sym;
   const h=history(sym),q=h[h.length-1],sc=score(q);
   const D=document.getElementById('detail');
-  D.innerHTML=`
+  D.scrollTop=0;
+  D.innerHTML=`<div class="dwrap">
    <div class="dhead">
      <div class="backbtn" id="back">←</div>
      <div class="t"><div class="sym">${q.symbol} · ${q.name||''}</div><div class="nm">${q.sector||''} · ${q.compartment}</div></div>
    </div>
+   <div class="dmain">
    <div class="dpx">
-     <div class="big">${fmt(q.close)} <span style="font-size:16px;color:var(--muted)">FCFA</span></div>
+     <div class="big">${fmt(price(q))} <span style="font-size:16px;color:var(--muted)">FCFA</span></div>
      <div class="sub"><b class="${cls(q.var_day_pct)}">${sgn(q.var_day_pct)}</b> aujourd'hui ·
        <b class="${cls(q.var_ytd_pct)}">${sgn(q.var_ytd_pct)}</b> sur l'année</div>
    </div>
-   <div class="range" id="range">${['1S','1M','3M','6M','YTD','1A','Max'].map(r=>`<button data-r="${r}" class="${r==='Max'?'on':''}">${r}</button>`).join('')}</div>
-   <div class="chartwrap"><canvas id="chart" height="200"></canvas></div>
+   <div class="range" id="range">${['1S','1M','3M','6M','YTD','1A','Max'].map(r=>`<button data-r="${r}" class="${r==='Max'?'on':''}"><b>${r}</b><i>…</i></button>`).join('')}</div>
+   <div class="perf" id="perf"></div>
+   <div class="chartwrap"><canvas id="chart"></canvas></div>
    <div class="note" id="cnote"></div>
+   </div>
+   <div class="dside">
 
    <div class="block">
      <h3>Score</h3>
@@ -350,7 +507,9 @@ function openDetail(sym){
        <div class="kpi"><div class="k">Séances suivies</div><div class="v" id="seances">${h.length}</div></div>
      </div>
    </div>
-   <div class="disc">Indicateur d'information à règles transparentes. Ne constitue pas un conseil en investissement personnalisé.</div>`;
+   </div>
+   <div class="disc">Indicateur d'information à règles transparentes. Ne constitue pas un conseil en investissement personnalisé.</div>
+   </div>`;
   D.classList.add('open');
   document.getElementById('back').onclick=()=>D.classList.remove('open');
   document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#range button').forEach(x=>x.classList.remove('on'));b.classList.add('on');curRange=b.dataset.r;drawChart(sym);});
@@ -358,25 +517,28 @@ function openDetail(sym){
   ensureHistory().then(()=>{if(curSym===sym)drawChart(sym);});
 }
 function drawChart(sym){
-  let h=chartSeries(sym);const se=document.getElementById('seances');if(se)se.textContent=h.length;
-  const last=h.length?h[h.length-1].date:null;
-  if(curRange==='YTD'&&last){const y=last.slice(0,4);h=h.filter(x=>x.date>=y+'-01-01');}
-  else{const cut={'1S':7,'1M':30,'3M':90,'6M':180,'1A':365,'Max':1e9}[curRange];const now=new Date(last||Date.now());h=h.filter(x=>(now-new Date(x.date))/864e5<=cut);}
-  document.getElementById('cnote').textContent=h.length<2?"Historique en construction — une seule séance sur cette période.":`${h.length} séances · glissez le doigt sur la courbe pour voir les valeurs`;
+  const full=chartSeries(sym),se=document.getElementById('seances');if(se)se.textContent=full.length;
+  // Taux sous chaque bouton ; en attente tant que l'historique profond n'est pas chargé
+  document.querySelectorAll('#range button').forEach(b=>{const p=perfOf(full,b.dataset.r).pct,i=b.querySelector('i');i.className=HIST?cls(p):'flat';i.textContent=!HIST?'…':p==null?'—':(p>0?'+':'')+p.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';});
+  const P=perfOf(full,curRange),h=P.ser;
+  document.getElementById('perf').innerHTML=!HIST?'Chargement de l\'historique…':P.pct==null?'<b class="flat">—</b>Valeur cotée depuis trop peu de temps pour cette période':`<b class="${cls(P.pct)}">${sgn(P.pct)}</b>sur ${PLAB[curRange]} · depuis ${fmt(P.ref.close)} F le ${fdate(P.ref.date)}`;
+  document.getElementById('cnote').textContent=h.length<2?"Historique en construction : une seule séance sur cette période.":`${h.length} séances · ${matchMedia('(hover:hover)').matches?'survolez':'glissez le doigt sur'} la courbe pour voir les valeurs · hors dividendes`;
   if(chart)chart.destroy();
   const crosshair={id:'ch',afterDraw(c){const a=c.tooltip&&c.tooltip._active;if(a&&a.length){const x=a[0].element.x,ar=c.chartArea,ctx=c.ctx;ctx.save();ctx.beginPath();ctx.moveTo(x,ar.top);ctx.lineTo(x,ar.bottom);ctx.lineWidth=1;ctx.strokeStyle='rgba(242,129,29,.55)';ctx.stroke();ctx.restore();}}};
+  // Repère de split : trait vertical + étiquette à la date de l'opération (si dans la plage affichée)
+  const splitMark={id:'splitmark',afterDraw(c){const sp=SPLITS[sym];if(!sp||!sp.date)return;const labels=c.data.labels;let idx=labels.findIndex(x=>x>=sp.date);if(idx<=0)return;const el=c.getDatasetMeta(0).data[idx];if(!el)return;const x=el.x,ar=c.chartArea,ctx=c.ctx;ctx.save();ctx.beginPath();ctx.setLineDash([4,3]);ctx.moveTo(x,ar.top);ctx.lineTo(x,ar.bottom);ctx.lineWidth=1.2;ctx.strokeStyle='rgba(242,129,29,.85)';ctx.stroke();ctx.setLineDash([]);const txt='Split '+(sp.label||('1:'+sp.factor));ctx.font='700 10px sans-serif';const tw=ctx.measureText(txt).width;let lx=Math.min(x+4,ar.right-tw-6);if(lx<ar.left+2)lx=ar.left+2;ctx.fillStyle='rgba(242,129,29,.92)';ctx.fillRect(lx-3,ar.top+2,tw+8,15);ctx.fillStyle='#0b0f14';ctx.textBaseline='top';ctx.fillText(txt,lx+1,ar.top+4);ctx.restore();}};
   chart=new Chart(document.getElementById('chart'),{type:'line',
-    data:{labels:h.map(x=>x.date),datasets:[{data:h.map(x=>x.close),borderColor:'#F2811D',backgroundColor:'rgba(242,129,29,.10)',fill:true,tension:.25,pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:'#F2811D',pointHoverBorderColor:'#fff',pointHoverBorderWidth:2,borderWidth:2}]},
-    options:{interaction:{mode:'index',intersect:false},hover:{mode:'index',intersect:false},
+    data:{labels:h.map(x=>x.date),datasets:[{data:h.map(x=>x.close),borderColor:'#F2811D',backgroundColor:'rgba(242,129,29,.10)',fill:true,tension:.15,pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:'#F2811D',pointHoverBorderColor:'#fff',pointHoverBorderWidth:2,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},hover:{mode:'index',intersect:false},
       plugins:{legend:{display:false},
         tooltip:{enabled:true,backgroundColor:'#1c2530',borderColor:'#F2811D',borderWidth:1,titleColor:'#8593a1',bodyColor:'#eef3f8',bodyFont:{weight:'bold',size:14},padding:10,displayColors:false,caretPadding:8,
           callbacks:{title:it=>fdate(it[0].label),label:it=>it.parsed.y.toLocaleString('fr-FR')+' FCFA'}}},
-      scales:{x:{grid:{color:'#26313d'},ticks:{color:'#8593a1',maxTicksLimit:6,font:{size:9},callback:function(v){return fdateShort(this.getLabelForValue(v));}}},y:{grid:{color:'#26313d'},ticks:{color:'#8593a1',font:{size:10},callback:v=>v.toLocaleString('fr-FR')}}}},
-    plugins:[crosshair]});
+      scales:{x:{grid:{color:'#26313d'},ticks:{color:'#8593a1',maxTicksLimit:isDesk()?9:5,maxRotation:0,font:{size:isDesk()?11:9},callback:function(v){return fdateShort(this.getLabelForValue(v));}}},y:{grid:{color:'#26313d'},ticks:{color:'#8593a1',font:{size:10},callback:v=>v.toLocaleString('fr-FR')}}}},
+    plugins:[crosshair,splitMark]});
 }
 document.getElementById('search').oninput=renderList;
-document.getElementById('list').innerHTML='<div class="disc">Chargement des données…</div>';
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{DATA=d;init();}).catch(()=>{document.getElementById('list').innerHTML='<div class="disc">Données momentanément indisponibles.</div>';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('detail').classList.remove('open');});
+Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>r.json()),pDiv,pSplits]).then(([d])=>{DATA=d;init();}).catch(()=>{document.getElementById('list').innerHTML='<div class="disc">Données momentanément indisponibles.</div>';});
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6fdd3100457f4181a33f090633a371a0"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- Microsoft Clarity --><script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xjb5kaths9");</script><!-- End Microsoft Clarity -->

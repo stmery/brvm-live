@@ -17,6 +17,7 @@ import json, os, datetime as dt
 import cairosvg
 
 DATA_FILE = "data.json"
+SPLITS_FILE = "splits.json"
 OUT_DIR = "recaps"
 
 NAME = {
@@ -35,6 +36,19 @@ NAME = {
 UP, DN, OR, TX, MU, CARD, BG = '#25c281', '#f0555c', '#F2811D', '#eef3f8', '#8593a1', '#151c24', '#0b0f14'
 MONTHS = {1:'janvier',2:'février',3:'mars',4:'avril',5:'mai',6:'juin',7:'juillet',8:'août',
           9:'septembre',10:'octobre',11:'novembre',12:'décembre'}
+
+
+def price(q):
+    """Clôture, ou cours de référence du bulletin si la valeur n'a pas coté."""
+    return q.get('close') or q.get('ref_price')
+
+
+def load_splits():
+    try:
+        with open(SPLITS_FILE, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
 
 
 def clean(sym, raw):
@@ -67,7 +81,7 @@ def mover_cards(items, y0, col, ql):
     s = ''
     for i, (sym, w) in enumerate(items):
         y = y0 + i * 96
-        cl = ql[sym]['close']
+        cl = price(ql[sym])
         s += f'<rect x="64" y="{y}" width="952" height="84" rx="16" fill="{CARD}"/>'
         s += f'<text x="96" y="{y+40}" font-family="Arial" font-size="29" font-weight="700" fill="{TX}">{sym}</text>'
         s += f'<text x="96" y="{y+70}" font-family="Arial" font-size="22" fill="{MU}">{clean(sym, ql[sym]["name"])}</text>'
@@ -122,28 +136,45 @@ def build():
     if len(days) < 2:
         print("Pas assez de séances.")
         return
+    # Garde de sécurité : ne pas publier un récap sur des données périmées (pipeline en panne).
+    # Un jour férié en semaine ne déclenche PAS ce garde-fou (il reste toujours des séances récentes).
+    stale = (dt.date.today() - dt.date.fromisoformat(days[-1])).days
+    if stale > 7:
+        print(f"Données périmées (dernière séance {days[-1]}, il y a {stale} j) — récap non généré.")
+        return
     end = days[-1]
     end_d = dt.date.fromisoformat(end)
     lundi = end_d - dt.timedelta(days=end_d.weekday())
     window = [d for d in days if lundi <= dt.date.fromisoformat(d) <= end_d]
-    if len(window) < 2:
-        window = days[-2:]
     start = window[0]
+    # Référence = dernière séance AVANT le lundi (en général le vendredi précédent),
+    # sinon le mouvement du lundi serait ignoré. À défaut : première séance de la semaine.
+    before = [d for d in days if d < lundi.isoformat()]
+    ref = before[-1] if before else start
 
-    qf = {x['symbol']: x for x in data[start]['quotes']}
+    splits = load_splits()
+    qf = {x['symbol']: x for x in data[ref]['quotes']}
     ql = {x['symbol']: x for x in data[end]['quotes']}
-    perf = [(s, (ql[s]['close'] - qf[s]['close']) / qf[s]['close'] * 100)
-            for s in ql if s in qf and qf[s]['close'] and ql[s]['close']]
+    perf = []
+    for s in ql:
+        p0, p1 = price(qf[s]) if s in qf else None, price(ql[s])
+        if not p0 or not p1:
+            continue
+        sp = splits.get(s)
+        if sp and ref < sp['date'] <= end:   # split pendant la semaine : on ajuste la référence
+            p0 /= sp['factor']
+        perf.append((s, (p1 - p0) / p0 * 100))
     perf.sort(key=lambda x: -x[1])
     gain, loss = perf[:3], sorted(perf, key=lambda x: x[1])[:3]
     up = sum(1 for _, w in perf if w > 0)
     dn = sum(1 for _, w in perf if w < 0)
 
-    # Composite : série de la semaine (repli sur prestige si absent)
+    # Composite : référence + séances de la semaine (repli sur prestige si absent)
+    idx_days = sorted({ref, *window})
     key = 'composite'
-    series = [data[d]['summary'].get('indices', {}).get('composite') for d in window]
+    series = [data[d]['summary'].get('indices', {}).get('composite') for d in idx_days]
     if any(v is None for v in series):
-        series = [data[d]['summary'].get('indices', {}).get('prestige') for d in window]
+        series = [data[d]['summary'].get('indices', {}).get('prestige') for d in idx_days]
         key = 'prestige'
     label = 'BRVM Composite' if key == 'composite' else 'BRVM Prestige'
     series = [v for v in series if v is not None]
@@ -192,7 +223,7 @@ def build():
     out = os.path.join(OUT_DIR, f"recap_{end}.png")
     cairosvg.svg2png(bytestring=svg.encode('utf-8'), write_to=out, output_width=1080, output_height=1350)
     cairosvg.svg2png(bytestring=svg.encode('utf-8'), write_to=os.path.join(OUT_DIR, "latest.png"), output_width=1080, output_height=1350)
-    print(f"Récap généré : {out}  (semaine {start} → {end}, rubrique : {rub[0] if rub else '—'})")
+    print(f"Récap généré : {out}  (semaine {start} → {end}, référence {ref}, rubrique : {rub[0] if rub else '—'})")
 
 
 if __name__ == "__main__":
