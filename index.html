@@ -470,21 +470,20 @@ function perfOf(ser,r){
   return {pct:(ser[ser.length-1].close/ser[k].close-1)*100,ref:ser[k],ser:ser.slice(k)};
 }
 // Bloc Dividende : le Bulletin Officiel prime (montant net, paiement, rendement, déjà ajustés des splits).
-// MADIS ne sert qu'à compléter : détachement, et brut publié s'il concorde avec le bulletin.
+// MADIS ne sert qu'à compléter : détachement et brut publié. Aucun brut n'est estimé : le taux d'IRVM varie selon les cas.
 function divBlock(q){
   const net=q.div_amount_net,m=DIV[q.symbol],d=m&&m.pay===q.div_date?m:null,sp=SPLITS[q.symbol];
   const k=d&&sp&&sp.factor&&d.ex<sp.date?sp.factor:1;
-  const exact=d&&!d.est&&net&&Math.abs(d.brut/k*.88/net-1)<.0005;
-  const brut=net==null?null:exact?d.brut/k:Math.round(net/.88*100)/100;
+  const brut=d&&!d.est&&net!=null?Math.round(d.brut/k*1e4)/1e4:null;
   const L=(a,b)=>`<div class="dline"><span>${a}</span><b>${b}</b></div>`;
   return `<h3>Dividende${q.div_date?` <span class="pill">${q.div_date.slice(0,4)}</span>`:''}</h3>`
     +L('Dividende net / action',net==null?'—':fdiv(net)+' F')
-    +L('Dividende brut / action',brut==null?'—':fdiv(brut)+' F'+(exact?'':' <span class="estflag">(estimé)</span>'))
+    +(brut==null?'':L('Dividende brut / action',fdiv(brut)+' F'))
     +(d?L('Date de détachement',fdate(d.ex)):'')
     +L('Date de paiement',fdate(q.div_date))
     +L('Rendement net',q.yield_net_pct==null?'—':f2(q.yield_net_pct)+' %')
     +divStale(q.div_date)
-    +(net==null?'':`<div class="divsrc">Source : Bulletin Officiel de la Cote.${d?` Détachement${exact?' et brut':''} : MADIS Invest.`:''}${exact?'':' Brut estimé avec un IRVM de 12 %.'}</div>`);
+    +(net==null?'':`<div class="divsrc">Source : Bulletin Officiel de la Cote.${d?' Détachement : MADIS Invest.':''}${brut==null?'':` Brut publié : ${d.src||'MADIS Invest'}.`}</div>`);
 }
 function openDetail(sym){
   curSym=sym;
