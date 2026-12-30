@@ -159,6 +159,18 @@ applyTheme();
   /* Éléments réservés au grand écran */
   .dc,.thead,.movers,.sess,.pbar{display:none}
   /* V3 — grand écran : tableau de marché + page valeur en deux colonnes */
+  .why{font-size:15px;font-weight:600;margin-top:6px;line-height:1.4}
+  .sub-s .r{gap:10px}.sub-s .r span:last-child{text-align:right}
+  .pts{list-style:none;margin:4px 0 12px}
+  .pts li{display:flex;gap:9px;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)}
+  .pts b{flex:0 0 12px;text-align:center}
+  .hz{margin-top:16px;background:var(--card2);border-radius:10px;padding:11px 13px;font-size:12.5px;color:var(--muted)}
+  .hz b,.lbl b{color:var(--txt)}
+  .lbl{margin-top:14px;font-size:13px}.lbl summary{color:var(--accent);cursor:pointer;font-weight:600}.lbl p{margin-top:8px;color:var(--muted)}
+  .kpi .x{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+  .st{font-size:20px;font-weight:800;margin-bottom:8px}.st+p{font-size:14px;margin-bottom:10px}
+  .sus .dline{gap:16px}.sus .dline b{text-align:right}.sus a{color:var(--accent)}
+  .off{background:var(--card2);color:var(--muted)}
   @media (min-width:960px){
     .app{max-width:1320px;padding:0 28px 48px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:36px;align-content:start}
     .app>*{grid-column:1/-1;min-width:0}
@@ -266,14 +278,15 @@ applyTheme();
   <div class="list" id="list"><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div><div class="skrow sk"></div></div>
 
   <div class="disc">
-    Données : Bulletins Officiels de la Cote de la BRVM. Le score est un indicateur d'information
-    à règles transparentes — il ne constitue pas un conseil en investissement personnalisé.
+    Données : Bulletins Officiels de la Cote de la BRVM. Le score juge la qualité de l'entreprise et son prix,
+    pour un horizon de moyen à long terme. C'est un indicateur d'information à règles transparentes, pas un conseil en investissement personnalisé.
     <br>Ce site utilise Cloudflare Web Analytics et Microsoft Clarity pour améliorer l'expérience.
   </div>
 </div>
 
 <div class="detail" id="detail"></div>
 
+<script src="score.js"></script>
 <script>
 let DATA = {};
 function init(){renderAll();if(isDesk()){const _s=document.getElementById('search');if(_s)_s.focus({preventScroll:true});ensureHistory().then(renderList);}}
@@ -308,27 +321,41 @@ function history(sym){return dates().map(d=>{const q=DATA[d].quotes.find(x=>x.sy
 // Cours affiché : clôture, ou cours de référence du bulletin si la valeur n'a pas coté
 const price=q=>q.close!=null?q.close:(q.ref_price!=null?q.ref_price:null);
 
-function sectorMedianPER(q0){
-  const p=quotes().filter(q=>q.sector_code===q0.sector_code&&q.per>0&&q.per<100).map(q=>q.per).sort((a,b)=>a-b);
-  if(!p.length)return null;const m=Math.floor(p.length/2);return p.length%2?p[m]:(p[m-1]+p[m])/2;}
-function score(q){
-  let ws=0,ss=0;const parts=[];const med=sectorMedianPER(q);
-  if(q.per>0&&med){let v=clamp((med-q.per)/med*50+50,0,100);parts.push(["Valorisation",v,.35]);ss+=v*.35;ws+=.35;}
-  if(q.yield_net_pct!=null){let v=clamp(q.yield_net_pct/8*100,0,100);parts.push(["Rendement",v,.25]);ss+=v*.25;ws+=.25;}
-  if(q.var_ytd_pct!=null){let v=clamp(50+q.var_ytd_pct*.6,0,100);parts.push(["Momentum",v,.20]);ss+=v*.20;ws+=.20;}
-  let liq=q.value_fcfa>=50e6?100:q.value_fcfa>=5e6?60:25;parts.push(["Liquidité",liq,.20]);ss+=liq*.20;ws+=.20;
-  const t=ws?Math.round(ss/ws):null;
-  return {t,label:t==null?'—':t>=65?'ACHAT':t>=45?'GARDE':'VENTE',cls:t==null?'hold':t>=65?'buy':t>=45?'hold':'sell',parts};
-}
-// Jauge "vitesse" — 5 zones alignées sur les seuils du score, aiguille, sans chiffre.
+// Score « Qualité × Prix » : moteur dans score.js, comptes vérifiés dans comptes.json
+let CPT=null,SC=null;
+const pCpt=fetch('comptes.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{CPT=d;}).catch(()=>{});
+function initScore(){try{SC=CPT&&window.ZScore?ZScore.creer(DATA,SPLITS,CPT):null;}catch(e){SC=null;}}
+const lecture=sym=>{try{if(SC)return SC.get(sym);}catch(e){}return {t:'non',motif:'Score momentanément indisponible.'};};
+const badge=s=>s.t==='ok'?[s.nom,s.cls]:[{susp:'Suspendue',inactif:'Sans échange',verif:'À vérifier'}[s.t]||'Non noté','off'];
+const rang=n=>n===1?'1re':n+'e';
+// Jauge : 3 zones, aiguille en pointe, sans chiffre
 function gaugeSVG(t){
-  const cx=120,cy=122,R=92,sw=22;
-  const Z=[[0,30,'#b03a2e'],[30,45,'#e05a4b'],[45,65,'#e6b23a'],[65,80,'#5cbf57'],[80,100,'#1e8f4e']];
-  const pt=(s,r)=>{const a=Math.PI*(1-clamp(s,0,100)/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)];};
-  const arcs=Z.map(z=>{const p1=pt(z[0],R),p2=pt(z[1],R);return `<path d="M ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A ${R} ${R} 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="${z[2]}" stroke-width="${sw}"/>`;}).join('');
-  const val=t==null?50:clamp(t,0,100), n=pt(val,R-14);
-  const needle=`<line x1="${cx}" y1="${cy}" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="var(--needle)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--card)" stroke="var(--needle)" stroke-width="3"/>`;
-  return `<svg viewBox="0 0 240 138" width="100%" style="max-width:260px;display:block;margin:0 auto" role="img" aria-label="Jauge du score Ziéclair">${arcs}${needle}</svg>`;
+  const cx=120,cy=122,R=92,pt=(s,r)=>{const a=Math.PI*(1-clamp(s,0,100)/100);return [cx+r*Math.cos(a),cy-r*Math.sin(a)];};
+  const arcs=[[0,29.4,'#e05a4b'],[30.6,69.4,'#e6b23a'],[70.6,100,'#2fa65a']].map(z=>{const p=pt(z[0],R),q=pt(z[1],R);return `<path d="M ${p[0].toFixed(1)} ${p[1].toFixed(1)} A ${R} ${R} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="${z[2]}" stroke-width="22"/>`;}).join('');
+  const n=pt(t,R-14),a=Math.PI*(1-t/100),x=6*Math.sin(a),y=6*Math.cos(a);
+  return `<svg viewBox="0 0 240 138" width="100%" style="max-width:260px;display:block;margin:0 auto" role="img" aria-label="Jauge du score Ziéclair">${arcs}<path d="M${(cx-x).toFixed(1)} ${(cy-y).toFixed(1)}L${n[0].toFixed(1)} ${n[1].toFixed(1)}L${(cx+x).toFixed(1)} ${(cy+y).toFixed(1)}Z" fill="var(--needle)"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--needle)"/></svg>`;
+}
+function scoreBlock(sym){
+  const s=lecture(sym),bx=(t,p,x)=>`<div class="block sus"><h3>Notre lecture</h3><div class="st">${t}</div><p>${p}</p>${x||''}</div>`;
+  if(s.t==='susp')return bx('Cotation suspendue',`Suspendue par la BRVM depuis le ${fdate(s.depuis)}. Il est impossible d'acheter ou de vendre cette action pour le moment.`,`<div class="dline"><span>Motif</span><b>${s.motif}</b></div><div class="dline"><span>Reprise</span><b>Après régularisation, sans date annoncée</b></div><div class="divsrc">Pas de score tant que la cotation est suspendue. Une suspension n'est pas une radiation.${s.lien?` Source : <a href="${s.lien}" target="_blank" rel="noopener">avis ${s.avis} de la BRVM</a>.`:''}</div>`);
+  if(s.t==='inactif')return bx('Sans échange',`Aucune action échangée depuis le ${fdate(s.depuis)} (${s.n} séances). Vendre ou acheter peut être très difficile.`,'<div class="divsrc">Pas de score tant que les échanges n\'ont pas repris.</div>');
+  if(s.t==='verif')return bx('Score en cours de vérification',`Un de nos contrôles automatiques a relevé une anomalie : ${s.motif}. Nous préférons ne rien afficher plutôt qu'une étiquette douteuse.`);
+  if(s.t!=='ok')return bx('Non noté',s.motif);
+  const bar=(l,v,w)=>`<div class="r"><span>${l}</span><span>${v}</span></div><div class="bar"><i style="width:${w}%"></i></div>`,w=(r,n)=>n>1?Math.round(100*(1-(r-1)/(n-1))):100;
+  const pct=v=>v==null?'—':v.toLocaleString('fr-FR',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+  const k=[['ROE',pct(s.roe),'bénéfice / fonds propres'],s.banque?["Coefficient d'exploitation",pct(s.g[2]),'frais / revenus : plus bas, mieux c\'est']:["Marge d'exploitation",pct(s.g[1]),"résultat d'exploitation / ventes"],['PER Ziéclair',s.per==null?'Perte':s.per>100?'Plus de 100':f2(s.per),'années de bénéfices payées'],['Rendement net',s.rdt?pct(s.rdt):'Aucun','dividende du dernier exercice']];
+  return `<div class="block"><h3>Notre lecture</h3>
+     <div class="gaugewrap">${gaugeSVG(s.aiguille)}<div class="gaugelabel ${s.cls}">${s.nom}</div><p class="why">${s.phrase}</p></div>
+     <ul class="pts">${s.points.map(p=>`<li><b class="${p[0]==='+'?'up':'down'}">${p[0]}</b>${p[1]}</li>`).join('')}</ul>
+     <div class="sub-s">${bar("Qualité de l'entreprise",rang(s.rgQual)+' sur '+s.nQual+(s.banque?' banques et financières':' entreprises'),w(s.rgQual,s.nQual))}${bar('Prix',rang(s.rgPrix)+' moins chère sur '+s.n,w(s.rgPrix,s.n))}</div>
+     <div class="hz"><b>Horizon : moyen et long terme.</b> Ce score juge l'entreprise et son prix. Il n'est pas fait pour acheter et revendre en quelques jours ou semaines.</div>
+     <details class="lbl"><summary>Que veut dire cette étiquette ?</summary><p><b>Attractif</b> : entreprise solide à un prix raisonnable. <b>Neutre</b> : profil intermédiaire. <b>Prudence</b> : résultats faibles, ou action trop chère pour sa qualité.</p><p>L'étiquette ne prédit pas le cours : une action Prudence peut monter, une Attractif peut baisser. Elle est révisée à chaque fin de mois et à la publication de nouveaux comptes. Les rangs et les chiffres suivent le cours chaque jour.</p></details>
+     <div class="divsrc">Étiquette révisée le ${fdate(s.revue)}.</div>
+   </div>
+   <div class="block"><h3>Chiffres clés</h3>
+     <div class="kpis">${k.map(x=>`<div class="kpi"><div class="k">${x[0]}</div><div class="v">${x[1]}</div><div class="x">${x[2]}</div></div>`).join('')}</div>
+     <div class="divsrc">Comptes ${s.exercice}, publiés à la BRVM le ${fdate(s.publie)}.${s.notePer.length?' Notre PER diffère de celui du bulletin : '+s.notePer.join(' ; ')+'.':''}</div>
+   </div>`;
 }
 function sparkline(v,w,hh){
   v=v.filter(x=>x!=null);if(v.length<2)return '';
@@ -401,7 +428,7 @@ function renderHead(){
   document.getElementById('thead').innerHTML=COLS.map(([k,l,c])=>k?`<button class="${c} ${k===sortKey?'on':''}" data-k="${k}">${k==='perf'?'Prog. '+tabRange:l}${k===sortKey?(sortDir<0?' ↓':' ↑'):''}</button>`:`<span class="${c}">${l}</span>`).join('')+'<span>★</span>';
   document.querySelectorAll('#thead button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==='symbol'?1:-1;}renderList();});
 }
-const sortVal=(r,k)=>k==='price'?price(r):k==='perf'?r._perf:k==='score'?score(r).t:r[k];
+const sortVal=(r,k)=>k==='price'?price(r):k==='perf'?r._perf:k==='score'?(s=>s.t==='ok'?s.note:null)(lecture(r.symbol)):r[k];
 // List
 function renderList(){
   const desk=isDesk();if(desk)renderHead();
@@ -424,14 +451,14 @@ function renderList(){
   document.getElementById('marketMeta').textContent=rows.length+' valeurs';
   if(!rows.length){const msg=fsec==="__fav__"?'Aucun favori pour l\'instant.<br>Appuie sur ☆ sur une valeur pour l\'ajouter.':fsec==="__up__"?'Aucune valeur en hausse aujourd\'hui.':fsec==="__down__"?'Aucune valeur en baisse aujourd\'hui.':'Aucune valeur.';document.getElementById('list').innerHTML='<div class="disc" style="padding:34px 20px">'+msg+'</div>';return;}
   document.getElementById('list').innerHTML=rows.map(r=>{
-    const sc=score(r);
+    const bd=badge(lecture(r.symbol));
     return `<div class="row" data-sym="${r.symbol}">
       <div class="ico"><img src="logos/${r.symbol}.svg" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logos/'+'${r.symbol}'+'.png'}else{this.remove()}"><span>${r.symbol.slice(0,3)}</span></div>
       <div class="mid"><div class="sym">${r.symbol}</div><div class="nm">${r.name||''}</div></div>
       <div class="rt">
         <div class="px"${r.close==null?' title="Non coté à cette séance : cours de référence"':''}>${fmt(price(r))}</div>
         <div class="chg ${cls(r.var_day_pct)}">${sgn(r.var_day_pct)}</div>
-        <span class="badge ${sc.cls}">${sc.label}</span>
+        <span class="badge ${bd[1]}">${bd[0]}</span>
       </div>
       <div class="favbtn ${FAV.has(r.symbol)?'on':''}" data-fav="${r.symbol}">${FAV.has(r.symbol)?'★':'☆'}</div>
       <div class="chev">›</div>${desk?`
@@ -487,7 +514,7 @@ function divBlock(q){
 }
 function openDetail(sym){
   curSym=sym;
-  const h=history(sym),q=h[h.length-1],sc=score(q);
+  const h=history(sym),q=h[h.length-1];
   const D=document.getElementById('detail');
   D.scrollTop=0;
   D.innerHTML=`<div class="dwrap">
@@ -509,14 +536,7 @@ function openDetail(sym){
    </div>
    <div class="dside">
 
-   <div class="block">
-     <h3>Score</h3>
-     <div class="gaugewrap">
-       ${gaugeSVG(sc.t)}
-       <div class="gaugelabel ${sc.cls}">${sc.label}</div>
-     </div>
-     <div class="sub-s">${sc.parts.map(p=>`<div class="r"><span>${p[0]}</span><span>${Math.round(p[1])}/100</span></div><div class="bar"><i style="width:${p[1]}%"></i></div>`).join('')}</div>
-   </div>
+   ${scoreBlock(sym)}
 
    <div class="block">
      ${divBlock(q)}
@@ -525,7 +545,7 @@ function openDetail(sym){
    <div class="block">
      <h3>Indicateurs</h3>
      <div class="kpis">
-       <div class="kpi"><div class="k">PER</div><div class="v">${q.per==null?'—':f2(q.per)}</div></div>
+       <div class="kpi"><div class="k">PER du bulletin</div><div class="v">${q.per==null?'—':f2(q.per)}</div></div>
        <div class="kpi"><div class="k">Volume (jour)</div><div class="v">${fmt(q.volume)}</div></div>
        <div class="kpi"><div class="k">Valeur transigée</div><div class="v">${fmt(q.value_fcfa)} F</div></div>
        <div class="kpi"><div class="k">Séances suivies</div><div class="v" id="seances">${h.length}</div></div>
@@ -563,7 +583,7 @@ function drawChart(sym){
 }
 document.getElementById('search').oninput=renderList;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('detail').classList.remove('open');});
-Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>r.json()),pDiv,pSplits]).then(([d])=>{DATA=d;init();}).catch(()=>{document.getElementById('list').innerHTML='<div class="disc">Données momentanément indisponibles.</div>';});
+Promise.all([fetch('data.json',{cache:'no-store'}).then(r=>r.json()),pDiv,pSplits,pCpt]).then(([d])=>{DATA=d;initScore();init();}).catch(()=>{document.getElementById('list').innerHTML='<div class="disc">Données momentanément indisponibles.</div>';});
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6fdd3100457f4181a33f090633a371a0"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- Microsoft Clarity --><script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xjb5kaths9");</script><!-- End Microsoft Clarity -->
