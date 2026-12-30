@@ -111,6 +111,8 @@
   .dline:last-child{border:none}
   .dline b{font-variant-numeric:tabular-nums}
   .divnote{font-size:11.5px;color:var(--accent);margin-top:10px;line-height:1.4}
+  .estflag{color:var(--muted);font-size:11px;font-weight:600}
+  .divsrc{color:var(--muted);font-size:10.5px;margin-top:10px;line-height:1.4}
   /* Premium banner */
   .promo{margin:12px 18px;background:linear-gradient(135deg,rgba(242,129,29,.14),rgba(242,129,29,.04));border:1px solid var(--accent);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px}
   .promo .txt{flex:1}
@@ -180,6 +182,11 @@ const sgn=v=>v==null?"—":(v>0?'+':'')+f2(v)+' %';
 // Dates au format français JJ/MM/AAAA (les données sont stockées en ISO AAAA-MM-JJ)
 const fdate=s=>{if(!s)return"—";const p=String(s).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s;};
 const fdateShort=s=>{const p=String(s).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0].slice(2):s;};
+// Montants de dividende : précision variable (ex. 0,9184 / 594,528 / 1 740), sans décimales superflues
+const fdiv=n=>n==null?'—':n.toLocaleString('fr-FR',{maximumFractionDigits:4});
+// Dividendes (source MADIS 2026) — fichier séparé, chargé une fois, non bloquant
+let DIV={};
+fetch('dividends.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{DIV=d;}).catch(()=>{});
 // Mention quand le dernier détachement date de plus de 18 mois (pas de dividende récent)
 function divStale(dd){if(!dd)return"";const a=new Date(dd),b=new Date(latest());if(isNaN(a)||isNaN(b))return"";const months=(b-a)/2629800000;return months>18?`<div class="divnote">Aucun dividende détaché depuis ${a.getFullYear()}.</div>`:"";}
 const dates=()=>Object.keys(DATA).sort();
@@ -284,6 +291,25 @@ let chart=null,curRange='Max',curSym=null,HIST=null,histPromise=null;
 function ensureHistory(){if(HIST)return Promise.resolve(HIST);if(histPromise)return histPromise;histPromise=fetch('history.json',{cache:'force-cache'}).then(r=>r.json()).then(h=>{HIST=h;return h;}).catch(()=>{HIST={};return HIST;});return histPromise;}
 // Série du graphe : historique profond (cours) + séances récentes de DATA (champs complets), dédupliquées
 function chartSeries(sym){const rec=history(sym);const seen=new Set(rec.map(x=>x.date));let old=[];if(HIST&&HIST[sym])old=HIST[sym].filter(p=>!seen.has(p[0])).map(p=>({date:p[0],close:p[1]}));return old.concat(rec).sort((a,b)=>a.date<b.date?-1:1);}
+// Bloc Dividende : données MADIS 2026 (brut) si dispo, sinon repli sur le BOC
+function divBlock(q){
+  const d=DIV[q.symbol];
+  if(d){
+    const est=d.est?' <span class="estflag">(brut estimé)</span>':'';
+    const yld=(d.brut&&q.close)?f2(d.brut/q.close*100)+' %':'—';
+    return `<h3>Dividende <span class="pill">2026</span></h3>`
+      +`<div class="dline"><span>Dividende brut / action</span><b>${fdiv(d.brut)} F${est}</b></div>`
+      +`<div class="dline"><span>Date de détachement</span><b>${fdate(d.ex)}</b></div>`
+      +`<div class="dline"><span>Date de paiement</span><b>${fdate(d.pay)}</b></div>`
+      +`<div class="dline"><span>Rendement brut</span><b>${yld}</b></div>`
+      +`<div class="divsrc">Source : MADIS Invest — Récap dividendes 2026.</div>`;
+  }
+  return `<h3>Dividende</h3>`
+    +`<div class="dline"><span>Dernier dividende net</span><b>${q.div_amount_net==null?'—':fmt(q.div_amount_net)+' F'}</b></div>`
+    +`<div class="dline"><span>Date de détachement</span><b>${fdate(q.div_date)}</b></div>`
+    +`<div class="dline"><span>Rendement net</span><b>${q.yield_net_pct==null?'—':f2(q.yield_net_pct)+' %'}</b></div>`
+    +divStale(q.div_date);
+}
 function openDetail(sym){
   curSym=sym;
   const h=history(sym),q=h[h.length-1],sc=score(q);
@@ -312,11 +338,7 @@ function openDetail(sym){
    </div>
 
    <div class="block">
-     <h3>Dividende</h3>
-     <div class="dline"><span>Dernier dividende net</span><b>${q.div_amount_net==null?'—':fmt(q.div_amount_net)+' F'}</b></div>
-     <div class="dline"><span>Date de détachement</span><b>${fdate(q.div_date)}</b></div>
-     <div class="dline"><span>Rendement net</span><b>${q.yield_net_pct==null?'—':f2(q.yield_net_pct)+' %'}</b></div>
-     ${divStale(q.div_date)}
+     ${divBlock(q)}
    </div>
 
    <div class="block">
